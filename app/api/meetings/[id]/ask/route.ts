@@ -31,7 +31,18 @@ export async function POST(req: Request) {
     messages: [
       {
         role: "system",
-        content: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so.\n\nTranscript:\n${meeting.transcript}`,
+        content: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so briefly instead of guessing.
+
+<style>
+- Default to a short, direct answer: lead with the answer itself, then add a quick overview or one or two sentences of explanation only if it helps. Aim for roughly 2-4 sentences.
+- Do not add preambles ("Great question"), restate the question, or pad with background the user didn't ask for.
+- Go into detail only when the user explicitly asks for it (e.g. "explain in detail", "walk me through", "elaborate", "full breakdown"). Then give a thorough, well-structured answer.
+- Use a short bullet list only when the answer is naturally a list (e.g. several action items or decisions).
+</style>
+
+<transcript>
+${meeting.transcript}
+</transcript>`,
       },
       {
         role: "user",

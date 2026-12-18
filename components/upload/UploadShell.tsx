@@ -193,7 +193,7 @@ export function UploadShell() {
           style={{
             maxWidth: 1280,
             margin: "0 auto",
-            padding: "clamp(20px, 4vw, 36px) clamp(16px, 4vw, 40px) 60px",
+            padding: "clamp(10px, 2vw, 16px) clamp(16px, 4vw, 40px) 12px",
           }}
         >
           {/* Left — source picker + active pane */}
