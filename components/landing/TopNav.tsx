@@ -5,7 +5,13 @@ import Link from "next/link";
 import { tokens } from "./tokens";
 import { Logo } from "./Logo";
 
-export function TopNav({ accent = tokens.cyan }: { accent?: string }) {
+export function TopNav({
+  accent = tokens.cyan,
+  isLoggedIn = false,
+}: {
+  accent?: string;
+  isLoggedIn?: boolean;
+}) {
   const linkStyle: React.CSSProperties = {
     color: tokens.textDim,
     textDecoration: "none",
@@ -67,7 +73,7 @@ export function TopNav({ accent = tokens.cyan }: { accent?: string }) {
           GitHub ↗
         </a>
         <Link
-          href="/login"
+          href={isLoggedIn ? "/dashboard" : "/login"}
           style={{
             background: tokens.text,
             color: tokens.bg,
@@ -81,7 +87,7 @@ export function TopNav({ accent = tokens.cyan }: { accent?: string }) {
             textDecoration: "none",
           }}
         >
-          Sign in →
+          {isLoggedIn ? "Dashboard →" : "Sign in →"}
         </Link>
       </div>
     </nav>

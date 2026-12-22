@@ -211,9 +211,11 @@ export function Rail({
               {userdata?.name || userdata?.email}
             </div>
             <button
-              onClick={() => {
+              onClick={async () => {
                 setShowAccountMenu(false);
-                signOut({ callbackUrl: "/login" });
+                await signOut({ redirect: false });
+                // replace() removes the dashboard from history, so Back can't return to it
+                window.location.replace("/");
               }}
               style={{
                 width: "100%",
