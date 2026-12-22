@@ -58,12 +58,22 @@ export function AskAIPanel({ meetingId }: { meetingId: string }) {
           meetingId,
         } }),
       });
-      const result = await res.json();
-      setMessages((prev) => {
-        const next = [...prev];
-        next[next.length - 1] = { q: question, a: result.answer ?? "" };
-        return next;
-      });
+      if (!res.ok || !res.body) throw new Error(`Request failed: ${res.status}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let answer = "";
+      while (true) {
+        const { done, value: chunk } = await reader.read();
+        if (done) break;
+        answer += decoder.decode(chunk, { stream: true });
+        const current = answer;
+        setMessages((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { q: question, a: current };
+          return next;
+        });
+      }
     } catch (err) {
       setMessages((prev) => {
         const next = [...prev];
@@ -169,7 +179,7 @@ export function AskAIPanel({ meetingId }: { meetingId: string }) {
                       lineHeight: 1.5,
                     }}
                   >
-                    {isLast && loading ? (
+                    {isLast && loading && !m.a ? (
                       <span style={{ color: tokens.textMute, fontStyle: "italic" }}>
                         Fetching meeting detail
                         <span style={{ color: tokens.cyan, marginLeft: 2, animation: "recalled-blink 0.9s steps(2,end) infinite" }}>....</span>

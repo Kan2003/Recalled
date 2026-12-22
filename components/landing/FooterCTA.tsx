@@ -4,7 +4,13 @@ import Link from "next/link";
 import { tokens } from "./tokens";
 import { Logo } from "./Logo";
 
-export function FooterCTA({ accent = tokens.cyan }: { accent?: string }) {
+export function FooterCTA({
+  accent = tokens.cyan,
+  isLoggedIn = false,
+}: {
+  accent?: string;
+  isLoggedIn?: boolean;
+}) {
   return (
     <footer style={{ padding: "0 clamp(20px, 5vw, 56px) clamp(40px, 6vw, 56px)" }}>
       <div
@@ -64,7 +70,7 @@ export function FooterCTA({ accent = tokens.cyan }: { accent?: string }) {
           </div>
           <div style={{ display: "flex", gap: 12 }}>
             <Link
-              href="/login"
+              href={isLoggedIn ? "/dashboard" : "/login"}
               style={{
                 background: tokens.text,
                 color: tokens.bg,
@@ -78,7 +84,7 @@ export function FooterCTA({ accent = tokens.cyan }: { accent?: string }) {
                 textDecoration: "none",
               }}
             >
-              Try Recalled →
+              {isLoggedIn ? "Open dashboard →" : "Try Recalled →"}
             </Link>
           </div>
         </div>

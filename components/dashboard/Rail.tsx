@@ -100,6 +100,12 @@ export function Rail({
 
   const userdata:Userdata = session?.data?.user;
   const [showAccountMenu, setShowAccountMenu] = useState(false);
+  // Google avatar URLs can fail (rate limit / referrer block) — fall back to initials.
+  const [imgFailed, setImgFailed] = useState(false);
+  const imageUrl = userdata?.image;
+  useEffect(() => { setImgFailed(false); }, [imageUrl]);
+  const initials = (userdata?.name || userdata?.email || "?")
+    .split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -205,9 +211,11 @@ export function Rail({
               {userdata?.name || userdata?.email}
             </div>
             <button
-              onClick={() => {
+              onClick={async () => {
                 setShowAccountMenu(false);
-                signOut({ callbackUrl: "/login" });
+                await signOut({ redirect: false });
+                // replace() removes the dashboard from history, so Back can't return to it
+                window.location.replace("/");
               }}
               style={{
                 width: "100%",
@@ -246,7 +254,19 @@ export function Rail({
           overflow: "hidden",
         }}
       >
-        <img src={userdata?.image} alt={userdata?.name} width={32} height={32}/>
+        {imageUrl && !imgFailed ? (
+          <img
+            src={imageUrl}
+            alt={userdata?.name ?? ""}
+            width={32}
+            height={32}
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+          />
+        ) : (
+          initials
+        )}
       </div>
     </aside>
   );

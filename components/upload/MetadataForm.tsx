@@ -41,7 +41,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div style={{ marginBottom: 14 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 6 }}>
         <label
           style={{
@@ -273,50 +273,6 @@ function OptionRow({
   );
 }
 
-function LanguagePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const opts = [
-    { id: "auto", label: "Auto-detect" },
-    { id: "en",   label: "English" },
-    { id: "es",   label: "Español" },
-    { id: "fr",   label: "Français" },
-    { id: "de",   label: "Deutsch" },
-    { id: "other",label: "6 langs" },
-  ];
-  return (
-    <div
-      style={{
-        display: "inline-flex",
-        flexWrap: "wrap",
-        padding: 3,
-        background: tokens.surface2,
-        border: `1px solid ${tokens.border}`,
-        borderRadius: 7,
-        gap: 2,
-      }}
-    >
-      {opts.map((o) => (
-        <button
-          key={o.id}
-          onClick={() => onChange(o.id)}
-          style={{
-            padding: "6px 11px",
-            borderRadius: 5,
-            background: value === o.id ? `linear-gradient(135deg, ${tokens.violet}22, ${tokens.cyan}22)` : "transparent",
-            border: value === o.id ? `1px solid ${tokens.cyan}55` : "1px solid transparent",
-            color: value === o.id ? tokens.cyan : tokens.textDim,
-            fontFamily: "var(--font-geist-sans)",
-            fontSize: 11.5,
-            fontWeight: value === o.id ? 600 : 500,
-            cursor: "pointer",
-            letterSpacing: "-0.005em",
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 // ── Main panel ───────────────────────────────────────────────────────────
 export function MetadataForm({
@@ -366,20 +322,11 @@ export function MetadataForm({
         />
       </Field>
 
-      <Field label="LANGUAGE">
-        <LanguagePicker value={state.language} onChange={(v) => set({ language: v })} />
-      </Field>
 
-      <div style={{ height: 1, background: tokens.border, margin: "24px 0 20px" }} />
+      <div style={{ height: 1, background: tokens.border, margin: "16px 0 12px" }} />
 
       <Eyebrow accent={tokens.cyan}>// AI PROCESSING</Eyebrow>
 
-      <OptionRow
-        value={state.summarize}
-        onChange={(v) => set({ summarize: v })}
-        label="Summarize meeting"
-        sub="TL;DR + key decisions + topics. Costs ~$0.02 / 10 min."
-      />
       <OptionRow
         value={state.actions}
         onChange={(v) => set({ actions: v })}
@@ -393,9 +340,7 @@ export function MetadataForm({
         sub="Auto-label who said what. Falls back to Speaker 1/2/3."
       />
 
-
-
-      <div style={{ marginTop: 22, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+      <div style={{ marginTop: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
         <button
           onClick={onCancel}
           style={{

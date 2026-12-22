@@ -12,11 +12,14 @@ import { MeetingListPane } from "./MeetingListPane";
 import { MeetingDetailPane } from "./MeetingDetailPane";
 import { useSession } from "next-auth/react";
 import { useIsMobile } from "./useIsMobile";
+import { meetingsCache } from "@/lib/meetingsCache";
 
 export function DashboardShell() {
   const session = useSession();
-  const [meetings, setMeetings] = useState<RawMeeting[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
+  // Start from the cache so coming back from a meeting page shows the list
+  // instantly instead of "Loading meetings…" and a full re-fetch.
+  const [meetings, setMeetings] = useState<RawMeeting[] | null>(() => meetingsCache.get());
+  const [selectedId, setSelectedId] = useState<string | undefined>(() => meetingsCache.getSelectedId());
   const [nav, setNav] = useState<RailItem>("home");
   const router = useRouter();
 
@@ -43,17 +46,34 @@ export function DashboardShell() {
     setMobileDetailOpen(false);
   };
 
+  // Keep the cache in step with local changes (deletes, checked action items)
+  // and with the selected meeting.
   useEffect(() => {
+    if (meetings) meetingsCache.update(meetings);
+  }, [meetings]);
+  useEffect(() => {
+    meetingsCache.setSelectedId(selectedId);
+  }, [selectedId]);
+
+  useEffect(() => {
+    // Recent cache -> no network call at all.
+    if (meetingsCache.isFresh()) return;
+
     let cancelled = false;
     fetch("/api/meetings")
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((data: RawMeeting[]) => {
+        meetingsCache.set(data); // cache even if this component already unmounted
         if (cancelled) return;
         setMeetings(data);
-        setSelectedId((current) => current ?? data[0]?.id);
+        // Keep the current selection only if that meeting still exists.
+        setSelectedId((current) =>
+          current && data.some((m) => m.id === current) ? current : data[0]?.id,
+        );
       })
       .catch(() => {
-        if (!cancelled) setMeetings([]);
+        // Keep showing cached data if a background refresh fails.
+        if (!cancelled) setMeetings((prev) => prev ?? []);
       });
     return () => {
       cancelled = true;

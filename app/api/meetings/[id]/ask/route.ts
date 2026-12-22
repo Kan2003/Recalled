@@ -1,10 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Groq from "groq-sdk";
-
-const groq = new Groq({
-  apiKey: process.env.GROQ_ANALYZE_API_KEY!,
-});
+import { streamText } from "ai";
+import { analysisModel } from "@/lib/ai";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -24,22 +21,28 @@ export async function POST(req: Request) {
     return new Response(null, { status: 401 });
   }
 
-  const completion = await groq.chat.completions.create({
-    model: "openai/gpt-oss-120b",
-    max_tokens: 3000,
-    messages: [
-      {
-        role: "system",
-        content: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so.\n\nTranscript:\n${meeting.transcript}`,
-      },
-      {
-        role: "user",
-        content: question.question,
-      },
-    ],
+  const result = streamText({
+    model: analysisModel,
+    maxOutputTokens: 3000,
+    abortSignal: req.signal, // stop the model call if the client disconnects
+    system: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so briefly instead of guessing.
+
+<style>
+- Default to a short, direct answer: lead with the answer itself, then add a quick overview or one or two sentences of explanation only if it helps. Aim for roughly 2-4 sentences.
+- Do not add preambles ("Great question"), restate the question, or pad with background the user didn't ask for.
+- Go into detail only when the user explicitly asks for it (e.g. "explain in detail", "walk me through", "elaborate", "full breakdown"). Then give a thorough, well-structured answer.
+- Use a short bullet list only when the answer is naturally a list (e.g. several action items or decisions).
+</style>
+
+<transcript>
+${meeting.transcript}
+</transcript>`,
+    prompt: question.question,
+    onError: ({ error }) => console.error("Ask stream failed:", error),
   });
 
-  const answer = completion.choices[0]?.message?.content ?? "";
-
-  return Response.json({ answer });
+  // Plain-text stream, same wire format the AskAIPanel already reads.
+  return result.toTextStreamResponse({
+    headers: { "Cache-Control": "no-cache, no-transform" },
+  });
 }

@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import { tokens } from "../landing/tokens";
 import { TrashIcon } from "./Icons";
 import { askStorageKey } from "@/lib/exportMeeting";
+import { meetingsCache } from "@/lib/meetingsCache";
 
 const DANGER = "#f87171";
 
@@ -60,6 +61,7 @@ export function DeleteMeetingButton({
         // Storage unavailable — nothing to clean up.
       }
 
+      meetingsCache.remove(meetingId); // so the dashboard list doesn't show it again
       setOpen(false);
       setBusy(false);
       onDeleted();

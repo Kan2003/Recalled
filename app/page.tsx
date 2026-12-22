@@ -3,6 +3,7 @@
 // Server component composing the homepage. Client work is isolated inside
 // TranscriptCard / AskAICard / hooks.
 
+import { auth } from "@/lib/auth";
 import { TopNav } from "@/components/landing/TopNav";
 import { AuroraBackdrop } from "@/components/landing/AuroraBackdrop";
 import { Hero } from "@/components/landing/Hero";
@@ -11,6 +12,7 @@ import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Stack } from "@/components/landing/Stack";
 import { FooterCTA } from "@/components/landing/FooterCTA";
 import { SmoothScroll } from "@/components/landing/SmoothScroll";
+import { ReloadOnHistoryNav } from "@/components/landing/ReloadOnHistoryNav";
 import { tokens } from "@/components/landing/tokens";
 
 // Tweak the accent here — everything iridescent re-tints automatically.
@@ -24,7 +26,10 @@ const HEADLINE = {
   after: ".",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await auth();
+  const isLoggedIn = !!session?.user;
+
   return (
     <main
       style={{
@@ -36,15 +41,16 @@ export default function HomePage() {
         overflow: "hidden",
       }}
     >
+      <ReloadOnHistoryNav />
       <SmoothScroll />
       <AuroraBackdrop accent={ACCENT} />
       <div style={{ position: "relative", zIndex: 2 }}>
-        <TopNav accent={ACCENT} />
+        <TopNav accent={ACCENT} isLoggedIn={isLoggedIn} />
         <Hero headline={HEADLINE} accent={ACCENT} />
         <Features accent={ACCENT} />
         <HowItWorks accent={ACCENT} />
         <Stack accent={ACCENT} />
-        <FooterCTA accent={ACCENT} />
+        <FooterCTA accent={ACCENT} isLoggedIn={isLoggedIn} />
       </div>
     </main>
   );
