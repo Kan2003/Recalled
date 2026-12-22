@@ -17,6 +17,7 @@ import {
   type SourceKind,
   type SelectedFile,
 } from "./Sources";
+import { meetingsCache } from "@/lib/meetingsCache";
 import { MetadataForm, META_DEFAULTS, type MetaState } from "./MetadataForm";
 import { ReviewPanel, type AnalysisResult } from "./ReviewPanel";
 
@@ -132,6 +133,7 @@ export function UploadShell() {
       const meeting = await saveRes.json();
       if (!saveRes.ok) throw new Error(meeting?.error || "Failed to save meeting");
 
+      meetingsCache.add(meeting); // show it in the dashboard list without a stale view
       router.push(`/dashboard/${meeting.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");

@@ -11,9 +11,12 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/groq": "^4.0.101",
     "@auth/prisma-adapter": "^2.11.2",
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
+    "ai": "^7.1.17",
     "dotenv": "^17.4.2",
     "groq-sdk": "^1.2.1",
     "locomotive-scroll": "^5.0.0-beta.21",
@@ -23,7 +26,8 @@
     "pg": "^8.21.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "web-vitals": "^5.3.0"
+    "web-vitals": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
