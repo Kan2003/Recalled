@@ -1,12 +1,8 @@
 // app/api/analyze/route.ts
 import { generateText, Output } from "ai";
-import { createGroq } from "@ai-sdk/groq";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-
-const groq = createGroq({
-  apiKey: process.env.GROQ_ANALYZE_API_KEY!,
-});
+import { analysisModel } from "@/lib/ai";
 
 // The SDK validates the model output against this schema, so the prompt no
 // longer needs a hand-written JSON format block.
@@ -108,13 +104,15 @@ export async function POST(req: Request) {
     return Response.json({ error: "Transcript is too long to analyze" }, { status: 413 });
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  // Include the weekday so the model resolves "Friday" etc. correctly.
+  const today = `${now.toISOString().slice(0, 10)} (${now.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" })})`;
 
   const started = Date.now();
   let generated;
   try {
     generated = await generateText({
-      model: groq("openai/gpt-oss-120b"),
+      model: analysisModel,
       maxOutputTokens: 6000, // reasoning tokens count against this budget
       temperature: 0.2,
       providerOptions: { groq: { reasoningEffort: "low" } },
@@ -123,10 +121,11 @@ export async function POST(req: Request) {
       prompt: `<transcript>\n${transcript}\n</transcript>`,
       abortSignal: req.signal,
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Groq analyze failed:", err);
-    // Output cut off by the token limit surfaces as a failed generation.
-    if (err?.finishReason === "length") {
+    // When the token limit cuts the JSON off, Groq rejects it with "Failed to
+    // validate JSON" (no finishReason is exposed on the error).
+    if ((err instanceof Error ? err.message : "").includes("Failed to validate JSON")) {
       return Response.json({ error: "Transcript too long for the AI to finish analyzing" }, { status: 500 });
     }
     return Response.json({ error: "AI analysis failed, please try again" }, { status: 502 });

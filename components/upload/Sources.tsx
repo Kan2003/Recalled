@@ -417,7 +417,7 @@ export function URLSource({ value, onChange }: { value: string; onChange: (v: st
         <input
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="https://meet.google.com/… or paste a Loom / Zoom link"
+          placeholder="https://… direct link to an audio or video file (.mp3, .mp4, .wav)"
           style={{
             flex: 1,
             minWidth: 0,
@@ -429,21 +429,6 @@ export function URLSource({ value, onChange }: { value: string; onChange: (v: st
             color: tokens.text,
           }}
         />
-        <button
-          style={{
-            background: tokens.text,
-            color: tokens.bg,
-            border: "none",
-            padding: "6px 14px",
-            borderRadius: 6,
-            fontFamily: "var(--font-geist-sans)",
-            fontSize: 12,
-            fontWeight: 500,
-            cursor: "pointer",
-          }}
-        >
-          Fetch
-        </button>
       </div>
       <div
         style={{
@@ -454,10 +439,10 @@ export function URLSource({ value, onChange }: { value: string; onChange: (v: st
           marginBottom: 10,
         }}
       >
-        // SUPPORTED
+        // DIRECT FILE LINKS
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {["Google Meet", "Zoom recordings", "Loom", "YouTube", "Direct audio URL"].map((s) => (
+        {[".mp3", ".wav", ".m4a", ".mp4", ".webm"].map((s) => (
           <span
             key={s}
             style={{

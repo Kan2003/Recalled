@@ -1,10 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import Groq from "groq-sdk";
-
-const groq = new Groq({
-  apiKey: process.env.GROQ_ANALYZE_API_KEY!,
-});
+import { streamText } from "ai";
+import { analysisModel } from "@/lib/ai";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -24,14 +21,11 @@ export async function POST(req: Request) {
     return new Response(null, { status: 401 });
   }
 
-  const completion = await groq.chat.completions.create({
-    model: "openai/gpt-oss-120b",
-    max_tokens: 3000,
-    stream: true,
-    messages: [
-      {
-        role: "system",
-        content: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so briefly instead of guessing.
+  const result = streamText({
+    model: analysisModel,
+    maxOutputTokens: 3000,
+    abortSignal: req.signal, // stop the model call if the client disconnects
+    system: `You are an assistant answering questions about a meeting. Use only the transcript below to answer. If the answer isn't in the transcript, say so briefly instead of guessing.
 
 <style>
 - Default to a short, direct answer: lead with the answer itself, then add a quick overview or one or two sentences of explanation only if it helps. Aim for roughly 2-4 sentences.
@@ -43,38 +37,12 @@ export async function POST(req: Request) {
 <transcript>
 ${meeting.transcript}
 </transcript>`,
-      },
-      {
-        role: "user",
-        content: question.question,
-      },
-    ],
+    prompt: question.question,
+    onError: ({ error }) => console.error("Ask stream failed:", error),
   });
 
-  // Stream the answer back as plain text chunks as Groq produces them.
-  const encoder = new TextEncoder();
-  const stream = new ReadableStream({
-    async start(controller) {
-      try {
-        for await (const chunk of completion) {
-          const delta = chunk.choices[0]?.delta?.content;
-          if (delta) controller.enqueue(encoder.encode(delta));
-        }
-        controller.close();
-      } catch (err) {
-        console.error("Groq ask stream failed:", err);
-        controller.error(err);
-      }
-    },
-    cancel() {
-      completion.controller.abort();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "no-cache, no-transform",
-    },
+  // Plain-text stream, same wire format the AskAIPanel already reads.
+  return result.toTextStreamResponse({
+    headers: { "Cache-Control": "no-cache, no-transform" },
   });
 }

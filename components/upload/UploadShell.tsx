@@ -59,12 +59,21 @@ export function UploadShell() {
 
     try {
       // 1. Get a transcript — from Whisper for audio/video, or straight from
-      //    pasted text. (url source isn't wired up yet.)
+      //    a direct audio/video link, or straight from pasted text.
       let text: string;
       if (activeSource === "audio" && file?.raw) {
         const formData = new FormData();
         formData.append("audio", file.raw);
         const res = await fetch("/api/transcribe", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || "Transcription failed");
+        text = data.transcript;
+      } else if (activeSource === "url") {
+        const res = await fetch("/api/transcribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: url.trim() }),
+        });
         const data = await res.json();
         if (!res.ok) throw new Error(data?.error || "Transcription failed");
         text = data.transcript;
